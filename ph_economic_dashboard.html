@@ -1,0 +1,275 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 11pt; color: var(--color-text-primary); }
+.dash { padding: 16px; }
+.dash-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+.dash-sub { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 16px; }
+.section-label { font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--color-text-tertiary); margin: 18px 0 8px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.kpi { background: var(--color-background-secondary); border-radius: 8px; padding: 12px 14px; }
+.kpi-label { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.kpi-val { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.kpi-unit { font-size: 10px; color: var(--color-text-secondary); }
+.kpi-change { font-size: 10px; margin-top: 3px; }
+.up { color: #D85A30; }
+.down { color: #1D9E75; }
+.neutral { color: var(--color-text-secondary); }
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 14px 14px 10px; }
+.chart-title { font-size: 11px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; }
+.chart-wrap { position: relative; width: 100%; }
+.prices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.price-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 10px 12px; }
+.price-item-label { font-size: 10px; color: var(--color-text-secondary); }
+.price-item-val { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin: 2px 0 1px; }
+.price-item-note { font-size: 9px; color: var(--color-text-tertiary); }
+.source-note { font-size: 9px; color: var(--color-text-tertiary); margin-top: 14px; text-align: right; }
+@media (max-width: 520px) { .charts-row { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dash">
+  <div class="dash-title">Philippine Economic Dashboard</div>
+  <div class="dash-sub">Latest available data as of March 2026 (BSP, PSA, IMF, OECD, World Bank)</div>
+
+  <div class="section-label">Key Macroeconomic Indicators</div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">GDP Growth (2024)</div>
+      <div class="kpi-val">5.7<span class="kpi-unit">%</span></div>
+      <div class="kpi-change neutral">2025 est. 4.4%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">GDP Nominal (2024)</div>
+      <div class="kpi-val">$462<span class="kpi-unit">B</span></div>
+      <div class="kpi-change neutral">₱28.5T est. 2025</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Inflation (Jan 2026)</div>
+      <div class="kpi-val">2.0<span class="kpi-unit">%</span></div>
+      <div class="kpi-change up">▲ from 1.8% Dec 2025</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">BSP Policy Rate</div>
+      <div class="kpi-val">4.50<span class="kpi-unit">%</span></div>
+      <div class="kpi-change down">▼ cut Dec 2025</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Unemployment (Nov 2025)</div>
+      <div class="kpi-val">4.4<span class="kpi-unit">%</span></div>
+      <div class="kpi-change down">▼ from 5.6% pre-COVID avg</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">USD/PHP (Feb 2026)</div>
+      <div class="kpi-val">58.95<span class="kpi-unit">₱</span></div>
+      <div class="kpi-change up">▲ peso weakening</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">OFW Remittances (2024)</div>
+      <div class="kpi-val">$38.3<span class="kpi-unit">B</span></div>
+      <div class="kpi-change neutral">8.3% of GDP</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Govt Debt / GDP</div>
+      <div class="kpi-val">63.2<span class="kpi-unit">%</span></div>
+      <div class="kpi-change neutral">as of 2024</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">GDP Growth Rate (%, annual)</div>
+      <div class="chart-wrap" style="height:180px"><canvas id="gdpChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Inflation Rate (%, annual)</div>
+      <div class="chart-wrap" style="height:180px"><canvas id="inflChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">BSP Policy Rate (%)</div>
+      <div class="chart-wrap" style="height:180px"><canvas id="rateChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Unemployment Rate (%)</div>
+      <div class="chart-wrap" style="height:180px"><canvas id="unempChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Retail Prices of Basic Goods (National Average, Feb 2026)</div>
+  <div class="prices-grid">
+    <div class="price-card">
+      <div class="price-item-label">Well-milled rice</div>
+      <div class="price-item-val">₱53.54 / kg</div>
+      <div class="price-item-note">▼ from ₱53.90 year-ago</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Regular milled rice</div>
+      <div class="price-item-val">₱45.54 / kg</div>
+      <div class="price-item-note">▼ from ₱47.19 year-ago</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Fresh beef (bone-in)</div>
+      <div class="price-item-val">₱375.00 / kg</div>
+      <div class="price-item-note">▲ from ₱371.27 prior phase</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Pork liempo</div>
+      <div class="price-item-val">₱368.95 / kg</div>
+      <div class="price-item-note">▼ easing slightly</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Galunggong (fish)</div>
+      <div class="price-item-val">₱246.38 / kg</div>
+      <div class="price-item-note">▲ from ₱231 year-ago</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Tomato</div>
+      <div class="price-item-val">₱95.74 / kg</div>
+      <div class="price-item-note">▼ from ₱131 prior phase</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Red onion</div>
+      <div class="price-item-val">₱177.33 / kg</div>
+      <div class="price-item-note">▼ from ₱204 prior phase</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Cooking oil</div>
+      <div class="price-item-val">₱191.83 / L</div>
+      <div class="price-item-note">▲ from ₱170 year-ago</div>
+    </div>
+    <div class="price-card">
+      <div class="price-item-label">Banana (latundan)</div>
+      <div class="price-item-val">₱57.90 / kg</div>
+      <div class="price-item-note">▲ from ₱54.62 year-ago</div>
+    </div>
+  </div>
+
+  <div class="section-label">Forecasts (2025 and 2026)</div>
+  <div class="chart-card" style="margin-top:0">
+    <div class="chart-title">Key Projections Comparison (IMF, ADB, OECD)</div>
+    <div class="chart-wrap" style="height:200px"><canvas id="forecastChart"></canvas></div>
+  </div>
+
+  <div class="source-note">Sources: BSP, PSA, World Bank, IMF, ADB, OECD (data as of Feb–Mar 2026). ▲ increase, ▼ decrease vs prior period.</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
+const tickColor = isDark ? '#888' : '#999';
+const baseOpts = (yLabel) => ({
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(1) + '%' } } },
+  scales: {
+    x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10, family: 'Arial' } } },
+    y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10, family: 'Arial' }, callback: v => v + '%' }, title: { display: false } }
+  }
+});
+
+new Chart(document.getElementById('gdpChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2019','2020','2021','2022','2023','2024','2025e'],
+    datasets: [{
+      data: [6.1, -9.5, 5.7, 7.6, 5.6, 5.7, 4.4],
+      backgroundColor: (ctx) => ctx.parsed.y < 0 ? '#F09595' : '#378ADD',
+      borderRadius: 3
+    }]
+  },
+  options: baseOpts('GDP Growth %')
+});
+
+new Chart(document.getElementById('inflChart'), {
+  type: 'line',
+  data: {
+    labels: ['2021','2022','Jan23','Jan24','Jun24','Dec24','Jun25','Dec25','Jan26'],
+    datasets: [{
+      data: [3.9, 5.8, 8.7, 2.8, 3.7, 2.9, 1.9, 1.8, 2.0],
+      borderColor: '#D85A30',
+      backgroundColor: 'rgba(216,90,48,0.08)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 3,
+      borderWidth: 2
+    }]
+  },
+  options: {
+    ...baseOpts('Inflation %'),
+    plugins: {
+      ...baseOpts('').plugins,
+      annotation: {}
+    }
+  }
+});
+
+new Chart(document.getElementById('rateChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan23','Jun23','Jan24','Jun24','Sep24','Nov24','Dec24','Dec25'],
+    datasets: [{
+      data: [4.00, 6.25, 6.50, 6.50, 6.25, 6.00, 5.75, 4.50],
+      borderColor: '#1D9E75',
+      backgroundColor: 'rgba(29,158,117,0.08)',
+      fill: true,
+      tension: 0.3,
+      pointRadius: 3,
+      borderWidth: 2
+    }]
+  },
+  options: baseOpts('Rate %')
+});
+
+new Chart(document.getElementById('unempChart'), {
+  type: 'bar',
+  data: {
+    labels: ['2019','2020','2021','2022','2023','2024','Nov25'],
+    datasets: [{
+      data: [5.1, 10.3, 7.8, 5.4, 4.3, 3.8, 4.4],
+      backgroundColor: '#7F77DD',
+      borderRadius: 3
+    }]
+  },
+  options: baseOpts('Unemployment %')
+});
+
+new Chart(document.getElementById('forecastChart'), {
+  type: 'bar',
+  data: {
+    labels: ['GDP 2025 (%)', 'GDP 2026 (%)', 'Inflation 2025 (%)', 'Inflation 2026 (%)'],
+    datasets: [
+      {
+        label: 'IMF',
+        data: [5.1, 5.6, 1.7, 2.8],
+        backgroundColor: '#378ADD',
+        borderRadius: 3
+      },
+      {
+        label: 'ADB',
+        data: [5.6, 5.7, 1.8, 3.0],
+        backgroundColor: '#1D9E75',
+        borderRadius: 3
+      },
+      {
+        label: 'OECD',
+        data: [4.4, null, null, null],
+        backgroundColor: '#D85A30',
+        borderRadius: 3
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, labels: { boxWidth: 10, boxHeight: 10, font: { size: 10, family: 'Arial' }, color: tickColor } },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + (ctx.parsed.y != null ? ctx.parsed.y.toFixed(1) + '%' : 'n/a') } }
+    },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10, family: 'Arial' } } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10, family: 'Arial' }, callback: v => v + '%' }, min: 0 }
+    }
+  }
+});
+</script>
